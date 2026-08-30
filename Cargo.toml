@@ -1,0 +1,22 @@
+[package]
+name = "discord-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "用 Discord 账号 token 读取服务器、频道与消息的命令行工具"
+
+# 想改命令名就改这里的 name，例如改成 discord-bridge 后重新 cargo build --release
+[[bin]]
+name = "dsc"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "io-std"] }
+thiserror = "2"
+chrono = "0.4"
+
+[profile.release]
+strip = true
