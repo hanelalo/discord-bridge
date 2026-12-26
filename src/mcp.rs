@@ -1,6 +1,9 @@
-//! MCP server（stdio 传输，JSON-RPC 2.0，消息按行分隔）
+//! MCP server（stdio 和 Streamable HTTP，JSON-RPC 2.0）
 //!
 //! 只暴露只读工具：查看账号、服务器、频道、消息。
+
+mod http;
+pub use http::serve_http;
 
 use serde::Deserialize;
 use serde_json::{json, Value};

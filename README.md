@@ -14,7 +14,7 @@
 | `dsc guilds` | 列出账号加入的服务器（`-n` 限制条数，`--all` 自动翻页） |
 | `dsc channels <服务器ID>` | 列出该服务器下所有可见频道（按分类归组） |
 | `dsc messages <频道ID>` | 拉取消息：默认最新 25 条；`--before` 拉历史；`--all` 翻页拉全 |
-| `dsc mcp` | 以 MCP server 运行（stdio），让支持 MCP 的客户端/Agent 调用同样四个能力 |
+| `dsc mcp` | 以 MCP server 运行（默认 stdio，可选 HTTP），让支持 MCP 的客户端/Agent 调用同样四个能力 |
 
 ## 安装
 
@@ -66,6 +66,37 @@ dsc messages 987654321098765432 --after 555555555555555555
 `--json` 是全局参数，三个命令都支持：`dsc messages <频道ID> --json`。
 
 ## MCP
+
+### Streamable HTTP
+
+#### macOS 后台运行
+
+在项目根目录的 `.env` 中填写 `DISCORD_TOKEN`，按需修改 `MCP_PORT`（默认 8765）。首次启动时若缺少该文件，脚本会从 `.env.example` 创建空配置。请勿将真实 Token 写入示例文件。
+
+```bash
+./mcp.sh start
+./mcp.sh status
+./mcp.sh restart
+./mcp.sh stop
+```
+
+配置修改后需重启。日志写入 `/tmp/discord-bridge-$(id -u)/service.log`。脚本在缺少可执行文件时自动编译，更新源码后请先执行 `cargo build --release`。
+
+#### 前台运行
+
+在配置了 `DISCORD_TOKEN` 的终端运行（更新源码后先执行 `cargo build --release`）：
+
+```bash
+./target/release/dsc mcp --http
+# 自定义端口
+./target/release/dsc mcp --http --port 9000
+```
+
+在同一台电脑的 MCP 客户端选择 Streamable HTTP，填写 `http://127.0.0.1:8765/mcp`（自定义端口时同步修改）。保持终端运行，按 Ctrl+C 停止。
+
+服务仅监听 IPv4 回环地址，无独立鉴权，本机其他进程也能调用。不要直接转发到公网。采用无状态 JSON 响应，POST 通知返回 202，不提供 GET SSE 流（405）。缺少 Token 时仍可初始化和列出工具。
+
+### stdio
 
 `dsc mcp` 以 stdio 传输跑一个 MCP server，把同样的四个只读能力暴露成工具：
 

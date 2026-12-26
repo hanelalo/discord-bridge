@@ -23,6 +23,7 @@ const EXAMPLES: &str = "\
                                            拉取这条消息之前的历史
   dsc messages 987654321098765432 --all --max 500 --asc
                                            往前翻页最多拉 500 条，按时间正序输出
+  dsc mcp --http                           http://127.0.0.1:8765/mcp
   dsc mcp                                  以 MCP server 跑起来（stdio）
 
 输出：默认人类可读格式；加 --json 输出 JSON，方便管道处理。
@@ -103,9 +104,16 @@ enum Command {
         asc: bool,
     },
 
-    /// 以 MCP server 模式运行（stdio 传输），供支持 MCP 的客户端调用
+    /// 以 MCP server 模式运行（默认 stdio，可选 HTTP），供支持 MCP 的客户端调用
     #[command(aliases = ["mcp-server", "serve"])]
-    Mcp,
+    Mcp {
+        /// 使用本机 Streamable HTTP，端点为 /mcp
+        #[arg(long)]
+        http: bool,
+        /// HTTP 监听端口
+        #[arg(long, requires = "http", default_value_t = 8765)]
+        port: u16,
+    },
 }
 
 #[tokio::main]
@@ -134,7 +142,8 @@ async fn main() {
 async fn run(cli: Cli) -> Result<(), AppError> {
     let json = cli.json;
     match cli.command {
-        Command::Mcp => mcp::serve_stdio().await,
+        Command::Mcp { http: true, port } => mcp::serve_http(port).await,
+        Command::Mcp { .. } => mcp::serve_stdio().await,
 
         Command::Me => {
             let client = DiscordClient::from_env()?;
