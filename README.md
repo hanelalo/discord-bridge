@@ -80,7 +80,11 @@ dsc messages 987654321098765432 --after 555555555555555555
 ./mcp.sh stop
 ```
 
-配置修改后需重启。日志写入 `/tmp/discord-bridge-$(id -u)/service.log`。脚本在缺少可执行文件时自动编译，更新源码后请先执行 `cargo build --release`。
+执行 `./mcp.sh install` 注册当前用户的 LaunchAgent 并立即启动。以后每次登录 macOS 自动启动，每 2 秒检查一次 `.env` 内容。变更后重启 HTTP 服务，连接会短暂中断。配置无效时服务会停止，launchd 将定期重试。配置按每行一个 `KEY=value` 读取，可用单引号或双引号，不执行 shell 命令。
+
+安装后，`stop` 暂停到下次登录或手动 `start`，`uninstall` 停止并取消自启。未安装时，手动启动后需用 `restart` 应用配置变更。移动项目之前先卸载，在新位置重新安装。
+
+日志写入 `/tmp/discord-bridge-$(id -u)/service.log`。脚本在缺少可执行文件时自动编译，更新源码后请先执行 `cargo build --release`。
 
 #### 前台运行
 
